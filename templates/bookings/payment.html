@@ -1,0 +1,305 @@
+{% extends 'base.html' %}
+
+{% block title %}Secure Payment - BookIt{% endblock %}
+
+{% block content %}
+<style>
+    .payment-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    }
+    .payment-method-card {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    .payment-method-card:hover {
+        border-color: #667eea;
+        transform: translateY(-2px);
+    }
+    .payment-method-card.active {
+        border-color: #667eea;
+        background-color: #f7fafc;
+    }
+    .credit-card-mock {
+        background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+        border-radius: 16px;
+        color: white;
+        padding: 24px;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 24px;
+    }
+    .credit-card-mock::before {
+        content: '';
+        position: absolute;
+        width: 150px;
+        height: 150px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
+        top: -50px;
+        right: -50px;
+    }
+    .chip {
+        width: 45px;
+        height: 35px;
+        background: linear-gradient(135deg, #ffd700 0%, #b8860b 100%);
+        border-radius: 6px;
+        margin-bottom: 20px;
+    }
+    .card-number-display {
+        font-size: 1.4rem;
+        letter-spacing: 2px;
+        margin-bottom: 20px;
+        font-family: monospace;
+    }
+    .card-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        opacity: 0.7;
+        margin-bottom: 2px;
+    }
+    .card-val {
+        font-size: 0.95rem;
+        font-weight: 500;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="payment-container">
+        <div class="text-center mb-5">
+            <h1 class="display-5 fw-bold text-dark"><i class="fas fa-shield-alt text-primary"></i> Secure Checkout</h1>
+            <p class="text-muted">Review your booking and select your preferred payment option below.</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Column: Payment Form -->
+            <div class="col-lg-7">
+                <div class="card glass-card p-4 h-100">
+                    <h3 class="h5 fw-bold mb-4">Choose Payment Mode</h3>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <div class="payment-method-card active p-3 text-center" id="card-option" onclick="selectMethod('card')">
+                                <i class="fas fa-credit-card fa-2x text-primary mb-2"></i>
+                                <div class="fw-semibold">Credit/Debit Card</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="payment-method-card p-3 text-center" id="upi-option" onclick="selectMethod('upi')">
+                                <i class="fas fa-mobile-alt fa-2x text-success mb-2"></i>
+                                <div class="fw-semibold">UPI / QR Code</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post" id="payment-form">
+                        {% csrf_token %}
+                        
+                        <!-- Credit Card Form -->
+                        <div id="card-section">
+                            <!-- Visual Card Mockup -->
+                            <div class="credit-card-mock">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="fw-bold tracking-wider">BookIt Secure Pay</span>
+                                    <i class="fab fa-cc-visa fa-2x"></i>
+                                </div>
+                                <div class="chip"></div>
+                                <div class="card-number-display" id="card-num-disp">•••• •••• •••• ••••</div>
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <div class="card-label">Card Holder</div>
+                                        <div class="card-val" id="card-name-disp">CARDHOLDER NAME</div>
+                                    </div>
+                                    <div>
+                                        <div class="card-label">Expires</div>
+                                        <div class="card-val" id="card-expiry-disp">MM/YY</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-semibold">Cardholder Name</label>
+                                <input type="text" class="form-control form-control-lg" id="card_name" placeholder="John Doe" oninput="updateCardName(this.value)" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted small fw-semibold">Card Number</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-credit-card"></i></span>
+                                    <input type="text" class="form-control form-control-lg" id="card_number" placeholder="1234 5678 1234 5678" oninput="updateCardNumber(this.value)" maxlength="19" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label class="form-label text-muted small fw-semibold">Expiry Date</label>
+                                    <input type="text" class="form-control form-control-lg" id="card_expiry" placeholder="MM/YY" oninput="updateCardExpiry(this.value)" maxlength="5" required>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label text-muted small fw-semibold">CVV / CVC</label>
+                                    <input type="password" class="form-control form-control-lg" id="card_cvv" placeholder="•••" maxlength="3" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- UPI QR Section -->
+                        <div id="upi-section" class="d-none text-center py-4">
+                            <div class="mb-4">
+                                <i class="fas fa-qrcode fa-5x text-dark mb-3"></i>
+                                <h5>Scan QR Code to Pay</h5>
+                                <p class="text-muted small">Open any UPI app (GPay, PhonePe, Paytm, BHIM) on your mobile and scan the code to complete the transaction.</p>
+                            </div>
+                            <div class="bg-light p-3 rounded d-inline-block border">
+                                <div class="text-center font-monospace small text-uppercase">
+                                    <strong>UPI ID:</strong> bookit@pay
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="mt-4 pt-3 border-top d-flex gap-3">
+                            <button type="submit" name="action" value="pay" class="btn btn-primary btn-lg flex-grow-1">
+                                <i class="fas fa-lock me-2"></i> Pay ${{ booking.total_price }}
+                            </button>
+                            <button type="submit" name="action" value="cancel" class="btn btn-outline-danger btn-lg" onclick="return confirm('Are you sure you want to cancel this booking?');">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Column: Booking Summary -->
+            <div class="col-lg-5">
+                <div class="card glass-card p-4">
+                    <h3 class="h5 fw-bold mb-4">Booking Summary</h3>
+                    
+                    {% if booking_type == 'hotel' %}
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="bg-primary-subtle text-primary p-3 rounded-3 me-3">
+                                <i class="fas fa-hotel fa-2x"></i>
+                            </div>
+                            <div>
+                                <h4 class="h6 fw-bold mb-1">{{ item.name }}</h4>
+                                <p class="text-muted small mb-0"><i class="fas fa-map-marker-alt"></i> {{ item.city }}, {{ item.country }}</p>
+                            </div>
+                        </div>
+
+                        <ul class="list-group list-group-flush mb-4">
+                            <li class="list-group-item d-flex justify-content-between px-0 small">
+                                <span class="text-muted">Check-in:</span>
+                                <span class="fw-semibold">{{ booking.check_in_date }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 small">
+                                <span class="text-muted">Check-out:</span>
+                                <span class="fw-semibold">{{ booking.check_out_date }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 small">
+                                <span class="text-muted">Rooms:</span>
+                                <span class="fw-semibold">{{ booking.number_of_rooms }} Room(s)</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 small">
+                                <span class="text-muted">Guests:</span>
+                                <span class="fw-semibold">{{ booking.number_of_guests }} Guest(s)</span>
+                            </li>
+                        </ul>
+                    {% else %}
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="bg-info-subtle text-info p-3 rounded-3 me-3">
+                                <i class="fas fa-plane fa-2x"></i>
+                            </div>
+                            <div>
+                                <h4 class="h6 fw-bold mb-1">Flight {{ item.flight_number }}</h4>
+                                <p class="text-muted small mb-0">{{ item.airline.name }}</p>
+                            </div>
+                        </div>
+
+                        <ul class="list-group list-group-flush mb-4">
+                            <li class="list-group-item d-flex justify-content-between px-0 small">
+                                <span class="text-muted">Route:</span>
+                                <span class="fw-semibold">{{ item.origin }} ({{ item.origin_code }}) &rarr; {{ item.destination }} ({{ item.destination_code }})</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 small">
+                                <span class="text-muted">Departure:</span>
+                                <span class="fw-semibold">{{ item.departure_time|date:"M d, Y H:i" }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between px-0 small">
+                                <span class="text-muted">Passengers:</span>
+                                <span class="fw-semibold">{{ booking.number_of_passengers }} Passenger(s)</span>
+                            </li>
+                        </ul>
+                    {% endif %}
+
+                    <div class="bg-light p-3 rounded-3 mb-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-semibold text-dark">Total Price</span>
+                            <span class="h4 fw-bold text-primary mb-0">${{ booking.total_price }}</span>
+                        </div>
+                    </div>
+
+                    <div class="text-center text-muted small">
+                        <i class="fas fa-lock text-success me-1"></i> Your transaction is secured with 256-bit SSL encryption.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function selectMethod(method) {
+        document.getElementById('card-option').classList.remove('active');
+        document.getElementById('upi-option').classList.remove('active');
+        
+        if (method === 'card') {
+            document.getElementById('card-option').classList.add('active');
+            document.getElementById('card-section').classList.remove('d-none');
+            document.getElementById('upi-section').classList.add('d-none');
+            
+            // Re-require card inputs
+            document.getElementById('card_name').required = true;
+            document.getElementById('card_number').required = true;
+            document.getElementById('card_expiry').required = true;
+            document.getElementById('card_cvv').required = true;
+        } else {
+            document.getElementById('upi-option').classList.add('active');
+            document.getElementById('card-section').classList.add('d-none');
+            document.getElementById('upi-section').classList.remove('d-none');
+            
+            // Remove requirement for card inputs
+            document.getElementById('card_name').required = false;
+            document.getElementById('card_number').required = false;
+            document.getElementById('card_expiry').required = false;
+            document.getElementById('card_cvv').required = false;
+        }
+    }
+
+    function updateCardName(val) {
+        document.getElementById('card-name-disp').innerText = val.toUpperCase() || 'CARDHOLDER NAME';
+    }
+
+    function updateCardNumber(val) {
+        // Formats card number with spaces (e.g. 1234 5678 1234 5678)
+        let formatted = val.replace(/\D/g, '').replace(/(.{4})/g, '$1 ').trim();
+        document.getElementById('card_number').value = formatted;
+        document.getElementById('card-num-disp').innerText = formatted || '•••• •••• •••• ••••';
+    }
+
+    function updateCardExpiry(val) {
+        // Formats expiry (e.g. MM/YY)
+        let formatted = val.replace(/\D/g, '');
+        if (formatted.length >= 2) {
+            formatted = formatted.substring(0, 2) + '/' + formatted.substring(2, 4);
+        }
+        document.getElementById('card_expiry').value = formatted;
+        document.getElementById('card-expiry-disp').innerText = formatted || 'MM/YY';
+    }
+</script>
+{% endblock %}

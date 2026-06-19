@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Dashboard - BookIt{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    {% if is_admin %}
+        <div class="alert alert-warning text-center mb-4">
+            <h4 class="mb-0"><i class="fas fa-user-shield"></i> Admin Statistics Dashboard (Global View)</h4>
+        </div>
+    {% endif %}
+
+    <div class="row mb-5 g-3">
+        {% if is_admin %}
+        <div class="col-lg col-md-4 mb-3">
+            <div class="card text-center h-100 border-start border-secondary border-3">
+                <div class="card-body py-3">
+                    <h3 class="text-secondary"><i class="fas fa-users"></i> {{ total_registered_users }}</h3>
+                    <p class="card-text text-muted mb-0 small">Registered Users</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        <div class="col-lg col-md-4 mb-3">
+            <div class="card text-center h-100 border-start border-primary border-3">
+                <div class="card-body py-3">
+                    <h3 class="text-primary"><i class="fas fa-calendar-check"></i> {{ total_bookings }}</h3>
+                    <p class="card-text text-muted mb-0 small">{% if is_admin %}Global Bookings{% else %}Total Bookings{% endif %}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg col-md-4 mb-3">
+            <div class="card text-center h-100 border-start border-success border-3">
+                <div class="card-body py-3">
+                    <h3 class="text-success"><i class="fas fa-hotel"></i> {{ hotel_bookings.count }}</h3>
+                    <p class="card-text text-muted mb-0 small">Hotel Bookings</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg col-md-4 mb-3">
+            <div class="card text-center h-100 border-start border-info border-3">
+                <div class="card-body py-3">
+                    <h3 class="text-info"><i class="fas fa-plane"></i> {{ flight_bookings.count }}</h3>
+                    <p class="card-text text-muted mb-0 small">Flight Bookings</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg col-md-4 mb-3">
+            <div class="card text-center h-100 border-start border-warning border-3">
+                <div class="card-body py-3">
+                    <h3 class="text-warning"><i class="fas fa-box"></i> {{ package_bookings.count }}</h3>
+                    <p class="card-text text-muted mb-0 small">Package Bookings</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if hotel_bookings %}
+        <h3 class="mb-4"><i class="fas fa-hotel"></i> {% if is_admin %}Global {% endif %}Hotel Bookings</h3>
+        <div class="row mb-5">
+            {% for booking in hotel_bookings %}
+                <div class="col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">{{ booking.hotel.name }}</h5>
+                            <p class="card-text text-muted mb-2">{{ booking.hotel.city }}</p>
+                            {% if is_admin %}
+                                <p class="card-text mb-1"><small><strong>Booked by:</strong> <span class="badge bg-secondary">{{ booking.user.username }}</span></small></p>
+                            {% endif %}
+                            <p class="card-text mb-1"><small><strong>Check-in:</strong> {{ booking.check_in_date }}</small></p>
+                            <p class="card-text mb-1"><small><strong>Check-out:</strong> {{ booking.check_out_date }}</small></p>
+                            <p class="card-text mb-2"><small><strong>Guests:</strong> {{ booking.number_of_guests }}</small></p>
+                            <p class="card-text mt-auto"><strong class="text-primary">${{ booking.total_price }}</strong></p>
+                            <div class="mt-2">
+                                <span class="badge bg-{{ booking.status|default:'secondary' }}">{{ booking.get_status_display }}</span>
+                                <a href="{% url 'booking_detail' booking.id 'hotel' %}" class="btn btn-sm btn-primary float-end">View</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if flight_bookings %}
+        <h3 class="mb-4"><i class="fas fa-plane"></i> {% if is_admin %}Global {% endif %}Flight Bookings</h3>
+        <div class="row mb-5">
+            {% for booking in flight_bookings %}
+                <div class="col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">{{ booking.booking_reference }}</h5>
+                            <p class="card-text mb-2"><strong>{{ booking.flight.origin_code }} → {{ booking.flight.destination_code }}</strong></p>
+                            {% if is_admin %}
+                                <p class="card-text mb-1"><small><strong>Booked by:</strong> <span class="badge bg-secondary">{{ booking.user.username }}</span></small></p>
+                            {% endif %}
+                            <p class="card-text mb-1"><small>{{ booking.flight.origin }} to {{ booking.flight.destination }}</small></p>
+                            <p class="card-text mb-1"><small><strong>Date:</strong> {{ booking.flight.departure_time|date:"M d, Y" }}</small></p>
+                            <p class="card-text mb-2"><small><strong>Passengers:</strong> {{ booking.number_of_passengers }}</small></p>
+                            <p class="card-text mt-auto"><strong class="text-primary">${{ booking.total_price }}</strong></p>
+                            <div class="mt-2">
+                                <span class="badge bg-{{ booking.status|default:'secondary' }}">{{ booking.get_status_display }}</span>
+                                <a href="{% url 'booking_detail' booking.id 'flight' %}" class="btn btn-sm btn-primary float-end">View</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if not hotel_bookings and not flight_bookings and not package_bookings %}
+        <div class="alert alert-info text-center">
+            <p>No bookings found.</p>
+            {% if not is_admin %}
+                <a href="{% url 'hotel_list' %}" class="btn btn-primary me-2">Book a Hotel</a>
+                <a href="{% url 'flight_list' %}" class="btn btn-primary">Book a Flight</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

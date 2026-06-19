@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ hotel.name }} - BookIt{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <img src="https://via.placeholder.com/600x400?text={{ hotel.name }}" class="img-fluid rounded mb-4" alt="{{ hotel.name }}">
+            
+            <h1 class="mb-3">{{ hotel.name }}</h1>
+            
+            <div class="mb-4">
+                {% for i in "12345" %}
+                    {% if forloop.counter <= hotel.rating %}
+                        <i class="fas fa-star text-warning"></i>
+                    {% else %}
+                        <i class="far fa-star text-warning"></i>
+                    {% endif %}
+                {% endfor %}
+                <span class="ms-2 text-muted">({{ hotel.rating }} stars)</span>
+            </div>
+
+            <h5>Description</h5>
+            <p>{{ hotel.description }}</p>
+
+            <h5 class="mt-4">Location</h5>
+            <p>
+                {{ hotel.address }}<br>
+                {{ hotel.city }}, {{ hotel.country }}
+            </p>
+
+            <h5 class="mt-4">Amenities</h5>
+            <ul class="list-group">
+                {% for amenity in hotel.amenities.split|slice:":5" %}
+                    <li class="list-group-item">
+                        <i class="fas fa-check text-success"></i> {{ amenity }}
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <h5 class="mt-4">Rooms Available</h5>
+            <p class="h4 text-primary">{{ hotel.available_rooms }} rooms</p>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-body">
+                    <h3 class="card-title mb-4">${{ hotel.price_per_night }}<small class="text-muted">/night</small></h3>
+                    
+                    <form method="post" class="mb-3">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Check-in</label>
+                            <input type="date" name="check_in" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Check-out</label>
+                            <input type="date" name="check_out" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Number of Guests</label>
+                            <input type="number" name="guests" class="form-control" min="1" value="1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Number of Rooms</label>
+                            <input type="number" name="rooms" class="form-control" min="1" value="1" required>
+                        </div>
+                        {% if user.is_authenticated %}
+                            <button type="submit" class="btn btn-primary w-100">Book Now</button>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="btn btn-primary w-100">Login to Book</a>
+                        {% endif %}
+                    </form>
+
+                    <div class="alert alert-info">
+                        <small>
+                            <strong>Note:</strong> Secure your booking immediately. Rooms fill up quickly!
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

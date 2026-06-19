@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ hotel.name }} - Hotels{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <img src="https://via.placeholder.com/600x400?text={{ flight.flight_number }}" class="img-fluid rounded mb-4">
+            
+            <h1 class="mb-3">{{ flight.flight_number }}</h1>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5>Flight Details</h5>
+                    <table class="table">
+                        <tr>
+                            <th>Airline</th>
+                            <td>{{ flight.airline.name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Aircraft</th>
+                            <td>{{ flight.aircraft.model }}</td>
+                        </tr>
+                        <tr>
+                            <th>From</th>
+                            <td>{{ flight.origin }} ({{ flight.origin_code }})</td>
+                        </tr>
+                        <tr>
+                            <th>To</th>
+                            <td>{{ flight.destination }} ({{ flight.destination_code }})</td>
+                        </tr>
+                        <tr>
+                            <th>Departure</th>
+                            <td>{{ flight.departure_time|date:"M d, Y H:i" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Arrival</th>
+                            <td>{{ flight.arrival_time|date:"M d, Y H:i" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Duration</th>
+                            <td>{{ flight.duration_minutes }} minutes</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 20px;">
+                <div class="card-body">
+                    <h3 class="card-title mb-4">${{ flight.price }}</h3>
+                    <p class="text-muted">{{ flight.available_seats }} seats available</p>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Number of Passengers</label>
+                            <input type="number" name="passengers" class="form-control" min="1" value="1" required>
+                        </div>
+                        {% if user.is_authenticated %}
+                            <button type="submit" class="btn btn-primary w-100">Book Flight</button>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="btn btn-primary w-100">Login to Book</a>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

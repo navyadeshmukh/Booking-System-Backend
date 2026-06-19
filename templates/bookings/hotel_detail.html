@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Details - BookIt{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Hotel Booking Details</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>{{ booking.hotel.name }}</h5>
+                            <p class="text-muted">{{ booking.hotel.city }}, {{ booking.hotel.country }}</p>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <h6>Status: 
+                                <span class="badge bg-{{ booking.status|default:'secondary' }}">
+                                    {{ booking.get_status_display }}
+                                </span>
+                            </h6>
+                        </div>
+                    </div>
+
+                    <table class="table">
+                        <tr>
+                            <th>Check-in Date</th>
+                            <td>{{ booking.check_in_date }}</td>
+                        </tr>
+                        <tr>
+                            <th>Check-out Date</th>
+                            <td>{{ booking.check_out_date }}</td>
+                        </tr>
+                        <tr>
+                            <th>Number of Guests</th>
+                            <td>{{ booking.number_of_guests }}</td>
+                        </tr>
+                        <tr>
+                            <th>Number of Rooms</th>
+                            <td>{{ booking.number_of_rooms }}</td>
+                        </tr>
+                        <tr>
+                            <th>Total Price</th>
+                            <td><strong class="text-primary">${{ booking.total_price }}</strong></td>
+                        </tr>
+                    </table>
+
+                    {% if booking.special_requests %}
+                        <h6>Special Requests</h6>
+                        <p>{{ booking.special_requests }}</p>
+                    {% endif %}
+
+                    <div class="mt-4">
+                        {% if booking.status != 'cancelled' %}
+                            <a href="{% url 'cancel_booking' booking.id 'hotel' %}" class="btn btn-danger">Cancel Booking</a>
+                        {% endif %}
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

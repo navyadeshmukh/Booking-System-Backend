@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Flights List - BookIt{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Flights</h1>
+    <div class="row">
+        {% for flight in flights %}
+            <div class="col-lg-8 mb-4 mx-auto">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>{{ flight.flight_number }}</h5>
+                        <p>{{ flight.origin_code }} → {{ flight.destination_code }} - ${{ flight.price }}</p>
+                        <a href="{% url 'flight_detail' flight.id %}" class="btn btn-primary btn-sm">View Details</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
